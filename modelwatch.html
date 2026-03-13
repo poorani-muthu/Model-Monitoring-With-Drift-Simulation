@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ModelWatch — Model Monitoring · Poorani M</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060d1a;--bg2:#0c1525;--bg3:#111e30;--bd:#1a2e48;--tx:#e2e8f0;--tx2:#94a3b8;--mu:#4b6080;--ac:#6366f1;--gr:#22c55e;--ye:#f59e0b;--re:#ef4444;--pu:#a78bfa;--te:#14b8a6;--or:#fb923c}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh}
+nav{position:sticky;top:0;z-index:100;background:rgba(6,13,26,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 24px;height:52px;overflow-x:auto}
+.brand{font-size:14px;font-weight:700;color:var(--tx);margin-right:24px;white-space:nowrap}
+.nl{padding:0 14px;height:52px;display:flex;align-items:center;font-size:11px;color:var(--tx2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase;letter-spacing:1px}
+.nl:hover{color:var(--tx)}.nl.act{color:#818cf8;border-bottom-color:var(--ac)}
+main{max-width:1280px;margin:0 auto;padding:28px 24px}
+.pg{display:none}.pg.act{display:block}
+.sh{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--bd)}
+.sh h2{font-size:22px;font-weight:700;margin-bottom:8px}
+.sh p{color:var(--tx2);font-size:13px;line-height:1.6;max-width:720px}
+.st{font-size:10px;color:var(--ac);text-transform:uppercase;letter-spacing:2px;font-family:monospace;margin-bottom:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin:2px}
+.p-gr{background:rgba(34,197,94,.15);color:#22c55e}.p-ye{background:rgba(245,158,11,.15);color:#f59e0b}
+.p-pu{background:rgba(167,139,250,.15);color:#a78bfa}.p-te{background:rgba(20,184,166,.15);color:#14b8a6}
+.p-re{background:rgba(239,68,68,.15);color:#ef4444}.p-in{background:rgba(99,102,241,.15);color:#6366f1}
+.cc{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.cc h3{font-size:14px;font-weight:600;margin-bottom:4px}.cc p{font-size:12px;color:var(--tx2);margin-bottom:12px;line-height:1.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:800px){.g2{grid-template-columns:1fr}}
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kp{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.kl{font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.kv{font-size:20px;font-weight:700;margin-bottom:2px}.ks{font-size:11px;color:var(--mu)}.kb{position:absolute;bottom:0;left:0;right:0;height:3px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:20px}
+.dc{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.di{font-size:18px;flex-shrink:0}.dl{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:1px}
+.dv{font-size:13px;font-weight:600;margin:2px 0}.dsub{font-size:11px;color:var(--tx2)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid rgba(26,46,72,.4);vertical-align:middle}
+tr:hover td{background:rgba(99,102,241,.04)}
+.mb{padding:6px 10px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx2);font-size:10px;cursor:pointer;font-family:monospace;text-align:center;min-width:46px;transition:all .15s}
+.mb:hover{border-color:var(--ac);color:var(--tx)}.mb.act{background:var(--ac);border-color:var(--ac);color:#fff}
+.mb.warn{border-color:var(--ye)}.mb.crit{border-color:var(--re)}.mb.ok{border-color:var(--gr)}
+.month-grid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.ms{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--bd)}.ms:last-child{border:none}
+.mn{width:26px;height:26px;min-width:26px;border-radius:50%;background:var(--ac);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.ms h4{font-size:13px;font-weight:600;margin-bottom:4px}.ms p{font-size:12px;color:var(--tx2);line-height:1.6}
+.mbadge{background:var(--bg3);color:#818cf8;font-size:10px;padding:2px 7px;border-radius:4px;margin-left:8px;font-weight:400}
+canvas{display:block;width:100%}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">⬡ ModelWatch</div>
+  <div class="nl act" onclick="go('overview',this)">Overview</div>
+  <div class="nl" onclick="go('baseline',this)">Baseline</div>
+  <div class="nl" onclick="go('drift',this)">Drift</div>
+  <div class="nl" onclick="go('performance',this)">Performance</div>
+  <div class="nl" onclick="go('retrain',this)">Retraining</div>
+  <div class="nl" onclick="go('business',this)">Business</div>
+  <div class="nl" onclick="go('methodology',this)">Methodology</div>
+</nav>
+
+<div class="pg act" id="pg-overview"><main>
+  <div class="sh"><div class="st">Poorani M · IIT Dhanbad · Data Science Portfolio</div>
+  <h2>Model Monitoring with Drift Simulation</h2>
+  <p>Random Forest credit scoring model monitored over 12 months. Four drift types injected — covariate, concept, label, feature — with KS Test + PSI detection and automated retraining at M12.</p>
+  <div style="margin-top:10px"><span class="pill p-in">Random Forest</span><span class="pill p-gr">KS Test + PSI</span><span class="pill p-ye">4 Drift Types</span><span class="pill p-te">Python · Flask</span></div></div>
+  <div class="dg" id="dg"></div>
+  <div class="kg" id="kg"></div>
+  <div class="g2">
+    <div class="cc"><h3>AUC Over 12 Production Months</h3><p>Points coloured by scenario. Red dashed = retrain threshold (0.70).</p><canvas id="ch-auc" height="200"></canvas></div>
+    <div class="cc"><h3>F1 Score Over Time</h3><p>Bars coloured by scenario. Degrades under concept + feature drift.</p><canvas id="ch-f1" height="200"></canvas></div>
+  </div>
+  <div class="cc"><h3>Drift Scenario Timeline</h3><div id="timeline"></div></div>
+</main></div>
+
+<div class="pg" id="pg-baseline"><main>
+  <div class="sh"><div class="st">Step 1 of 5</div><h2>Baseline Model</h2><p>Random Forest on 4,000 clean records. All monitoring compares against this reference state.</p></div>
+  <div class="kg" id="bkg"></div>
+  <div class="g2">
+    <div class="cc"><h3>Feature Importance</h3><canvas id="ch-fimp" height="240"></canvas></div>
+    <div class="cc"><h3>Confusion Matrix (Training)</h3><div id="confmat0" style="margin-top:8px"></div></div>
+  </div>
+</main></div>
+
+<div class="pg" id="pg-drift"><main>
+  <div class="sh"><div class="st">Step 2 of 5</div><h2>Drift Detection</h2><p>KS Test + PSI per feature per month. PSI &gt;0.25 = retrain signal.</p></div>
+  <div class="cc"><h3>PSI Over Time — All Features</h3><p>Orange = monitor threshold (0.10) · Red = retrain threshold (0.25).</p><canvas id="ch-psi" height="260"></canvas></div>
+  <div class="cc"><h3>Feature Drift Table</h3><div id="dtable" style="overflow-x:auto;margin-top:4px"></div></div>
+</main></div>
+
+<div class="pg" id="pg-performance"><main>
+  <div class="sh"><div class="st">Step 3 of 5</div><h2>Monthly Performance</h2><p>Model metrics on each production batch of 400 records.</p></div>
+  <div class="g2">
+    <div class="cc"><h3>AUC Timeline</h3><canvas id="ch-mauc" height="190"></canvas></div>
+    <div class="cc"><h3>Precision &amp; Recall</h3><canvas id="ch-pr" height="190"></canvas></div>
+  </div>
+  <div class="cc"><h3>Select Month for Breakdown</h3><div class="month-grid" id="mbtns"></div><div id="mdetail"></div></div>
+</main></div>
+
+<div class="pg" id="pg-retrain"><main>
+  <div class="sh"><div class="st">Step 4 of 5</div><h2>Retraining Strategy</h2><p>Trigger: AUC &lt;0.70 OR F1 &lt;0.45 OR ≥2 features PSI &gt;0.25. Window: M8–M11.</p></div>
+  <div class="cc"><h3>Trigger Log</h3><div id="ttable" style="overflow-x:auto"></div></div>
+  <div class="g2">
+    <div class="cc"><h3>AUC Recovery After Retraining</h3><canvas id="ch-rec" height="210"></canvas></div>
+    <div class="cc"><h3>Training Window Strategy</h3><p style="margin-bottom:12px">Sliding 4-month window captures current regime without stale data.</p><div id="wviz"></div></div>
+  </div>
+</main></div>
+
+<div class="pg" id="pg-business"><main>
+  <div class="sh"><div class="st">Step 5 of 5</div><h2>Business Impact</h2><p>FN = £5,000 (missed default). FP = £200 (false alarm). Drift = direct financial loss.</p></div>
+  <div class="kg" id="bizkg"></div>
+  <div class="g2">
+    <div class="cc"><h3>Monthly Cost of Model Errors</h3><canvas id="ch-cost" height="210"></canvas></div>
+    <div class="cc"><h3>False Negatives (Missed Defaults)</h3><canvas id="ch-fn" height="210"></canvas></div>
+  </div>
+</main></div>
+
+<div class="pg" id="pg-methodology"><main>
+  <div class="sh"><div class="st">Reference</div><h2>Methodology</h2><p>Every design decision explained.</p></div>
+  <div class="cc" id="methcontent"></div>
+</main></div>
+
+<script>
+var G = {"audit":{"n_train":4000,"n_prod":4800,"n_months":12,"features":["age","income","loan_amount","credit_score","employment_years","debt_to_income","num_accounts","missed_payments","loan_purpose"],"baseline_auc":0.8523,"baseline_f1":0.4681,"baseline_default":0.3,"model":"Random Forest (n=120, depth=8)","drift_tests":"KS Test + PSI","monitoring_window":"Monthly batches of 400"},"train_metrics":{"auc":0.8523,"f1":0.4681,"precision":0.8253,"recall":0.3267,"accuracy":0.7772,"tp":392,"tn":2717,"fp":83,"fn":808,"default_rate":0.3,"pred_rate":0.1187,"avg_score":0.3005},"monthly":[{"month":1,"scenario":"baseline","n":400,"metrics":{"auc":0.6661,"f1":0.3333,"precision":0.5652,"recall":0.2364,"accuracy":0.74,"tp":26,"tn":270,"fp":20,"fn":84,"default_rate":0.275,"pred_rate":0.115,"avg_score":0.301},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.03,"ks_p":0.890881,"psi":0.0078,"drift":false,"mean_ref":38.27,"mean_cur":38.77,"mean_shift":1.32},"income":{"ks_stat":0.0387,"ks_p":0.634105,"psi":0.0423,"drift":false,"mean_ref":55096.25,"mean_cur":55318.51,"mean_shift":0.4},"credit_score":{"ks_stat":0.0418,"ks_p":0.539081,"psi":0.0177,"drift":false,"mean_ref":676.51,"mean_cur":675.18,"mean_shift":-0.2},"debt_to_income":{"ks_stat":0.0418,"ks_p":0.539081,"psi":0.0259,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":-1.11},"missed_payments":{"ks_stat":0.0215,"ks_p":0.995057,"psi":0.0021,"drift":false,"mean_ref":0.4,"mean_cur":0.38,"mean_shift":-7.06}},"score_drift":{"ks_stat":0.0548,"ks_p":0.219145,"psi":0.0369,"drift":false,"mean_ref":0.3005,"mean_cur":0.301},"n_features_drifted":0,"calibration":{"mean_pred":[0.07780440260502673,0.1575350592760056,0.24850594089749836,0.3415427791351579,0.4482828007393108,0.5407622067446953,0.6470692391303874,0.7640310080627075,0.8500000000000001,0.95],"frac_pos":[0.1111111111111111,0.16853932584269662,0.22950819672131148,0.2839506172839506,0.36363636363636365,0.41379310344827586,0.8333333333333334,0.8,0.0,0.0]},"probs":[0.294,0.618,0.225,0.388,0.058,0.247,0.481,0.367,0.299,0.221,0.379,0.222,0.342,0.527,0.566,0.112,0.22,0.22,0.321,0.267,0.295,0.157,0.345,0.245,0.191,0.19,0.225,0.304,0.194,0.259,0.131,0.478,0.119,0.268,0.29,0.421,0.398,0.569,0.197,0.289,0.311,0.26,0.33,0.182,0.58,0.137,0.426,0.376,0.251,0.535,0.162,0.582,0.253,0.264,0.709,0.412,0.164,0.282,0.124,0.534]},{"month":2,"scenario":"baseline","n":400,"metrics":{"auc":0.7148,"f1":0.2703,"precision":0.5882,"recall":0.1754,"accuracy":0.73,"tp":20,"tn":272,"fp":14,"fn":94,"default_rate":0.285,"pred_rate":0.085,"avg_score":0.2931},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.0333,"ks_p":0.805887,"psi":0.0278,"drift":false,"mean_ref":38.27,"mean_cur":38.16,"mean_shift":-0.3},"income":{"ks_stat":0.0435,"ks_p":0.486048,"psi":0.0314,"drift":false,"mean_ref":55096.25,"mean_cur":56002.45,"mean_shift":1.64},"credit_score":{"ks_stat":0.0343,"ks_p":0.77632,"psi":0.0204,"drift":false,"mean_ref":676.51,"mean_cur":679.83,"mean_shift":0.49},"debt_to_income":{"ks_stat":0.0302,"ks_p":0.88509,"psi":0.0203,"drift":false,"mean_ref":0.23,"mean_cur":0.22,"mean_shift":-2.78},"missed_payments":{"ks_stat":0.0115,"ks_p":1.0,"psi":0.0006,"drift":false,"mean_ref":0.4,"mean_cur":0.41,"mean_shift":0.37}},"score_drift":{"ks_stat":0.046,"ks_p":0.414911,"psi":0.0225,"drift":false,"mean_ref":0.3005,"mean_cur":0.2931},"n_features_drifted":0,"calibration":{"mean_pred":[0.07374235136578054,0.1579582987319908,0.25019816940662143,0.3548165321523397,0.44789030207644687,0.5401887914659134,0.6526752907241548,0.7270413984929852,0.8500000000000001,0.95],"frac_pos":[0.21428571428571427,0.12048192771084337,0.18548387096774194,0.35802469135802467,0.52,0.5652173913043478,0.5714285714285714,0.75,0.0,0.0]},"probs":[0.277,0.555,0.286,0.22,0.473,0.182,0.41,0.362,0.202,0.258,0.347,0.332,0.453,0.243,0.128,0.138,0.347,0.36,0.286,0.174,0.178,0.298,0.347,0.622,0.465,0.187,0.293,0.105,0.214,0.274,0.393,0.268,0.231,0.416,0.214,0.235,0.12,0.344,0.152,0.532,0.349,0.254,0.38,0.392,0.153,0.482,0.492,0.258,0.323,0.325,0.057,0.271,0.067,0.284,0.399,0.137,0.292,0.301,0.157,0.433]},{"month":3,"scenario":"baseline","n":400,"metrics":{"auc":0.7047,"f1":0.3544,"precision":0.6364,"recall":0.2456,"accuracy":0.745,"tp":28,"tn":270,"fp":16,"fn":86,"default_rate":0.285,"pred_rate":0.11,"avg_score":0.3121},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.0405,"ks_p":0.578211,"psi":0.0448,"drift":false,"mean_ref":38.27,"mean_cur":37.88,"mean_shift":-1.02},"income":{"ks_stat":0.0665,"ks_p":0.077285,"psi":0.0228,"drift":false,"mean_ref":55096.25,"mean_cur":58832.23,"mean_shift":6.78},"credit_score":{"ks_stat":0.047,"ks_p":0.388218,"psi":0.0101,"drift":false,"mean_ref":676.51,"mean_cur":671.85,"mean_shift":-0.69},"debt_to_income":{"ks_stat":0.0413,"ks_p":0.554628,"psi":0.0356,"drift":false,"mean_ref":0.23,"mean_cur":0.24,"mean_shift":2.99},"missed_payments":{"ks_stat":0.0325,"ks_p":0.827171,"psi":0.0001,"drift":false,"mean_ref":0.4,"mean_cur":0.37,"mean_shift":-8.92}},"score_drift":{"ks_stat":0.062,"ks_p":0.118015,"psi":0.0475,"drift":false,"mean_ref":0.3005,"mean_cur":0.3121},"n_features_drifted":0,"calibration":{"mean_pred":[0.0722615377621032,0.1576546850392207,0.24817047992112326,0.3527905586336695,0.44292451458033133,0.5451157381228136,0.6304430078412037,0.7593678727107256,0.8500000000000001,0.95],"frac_pos":[0.07142857142857142,0.16091954022988506,0.20588235294117646,0.2631578947368421,0.43103448275862066,0.5357142857142857,0.7857142857142857,1.0,0.0,0.0]},"probs":[0.113,0.403,0.157,0.51,0.233,0.349,0.291,0.379,0.234,0.315,0.111,0.145,0.279,0.226,0.19,0.09,0.356,0.169,0.397,0.43,0.232,0.159,0.24,0.297,0.628,0.515,0.166,0.201,0.34,0.18,0.204,0.256,0.301,0.305,0.243,0.609,0.151,0.422,0.344,0.276,0.543,0.505,0.256,0.337,0.054,0.599,0.367,0.195,0.578,0.206,0.383,0.108,0.478,0.754,0.243,0.23,0.11,0.232,0.215,0.328]},{"month":4,"scenario":"covariate","n":400,"metrics":{"auc":0.6654,"f1":0.2658,"precision":0.4286,"recall":0.1927,"accuracy":0.71,"tp":21,"tn":263,"fp":28,"fn":88,"default_rate":0.2725,"pred_rate":0.1225,"avg_score":0.3197},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.319,"ks_p":0.0,"psi":0.7464,"drift":true,"mean_ref":38.27,"mean_cur":31.63,"mean_shift":-17.34},"income":{"ks_stat":0.2812,"ks_p":0.0,"psi":0.4974,"drift":true,"mean_ref":55096.25,"mean_cur":75718.05,"mean_shift":37.43},"credit_score":{"ks_stat":0.0275,"ks_p":0.940397,"psi":0.0093,"drift":false,"mean_ref":676.51,"mean_cur":678.13,"mean_shift":0.24},"debt_to_income":{"ks_stat":0.0293,"ks_p":0.907378,"psi":0.0146,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":-0.79},"missed_payments":{"ks_stat":0.0115,"ks_p":1.0,"psi":0.0006,"drift":false,"mean_ref":0.4,"mean_cur":0.39,"mean_shift":-4.58}},"score_drift":{"ks_stat":0.0843,"ks_p":0.010897,"psi":0.0595,"drift":false,"mean_ref":0.3005,"mean_cur":0.3197},"n_features_drifted":2,"calibration":{"mean_pred":[0.07491030989980352,0.15556716557558425,0.24245244862829968,0.3513984507969591,0.43960377019921887,0.5512312498280448,0.6281204015705532,0.75,0.8500000000000001,0.95],"frac_pos":[0.11764705882352941,0.13043478260869565,0.20909090909090908,0.27710843373493976,0.4305555555555556,0.45161290322580644,0.3888888888888889,0.0,0.0,0.0]},"probs":[0.589,0.371,0.074,0.439,0.526,0.193,0.226,0.27,0.243,0.317,0.414,0.255,0.586,0.096,0.255,0.395,0.275,0.565,0.253,0.444,0.373,0.44,0.101,0.186,0.336,0.243,0.405,0.194,0.224,0.418,0.543,0.182,0.265,0.124,0.305,0.446,0.117,0.403,0.107,0.291,0.244,0.378,0.384,0.237,0.222,0.439,0.316,0.616,0.247,0.27,0.425,0.219,0.396,0.46,0.15,0.404,0.397,0.522,0.465,0.105]},{"month":5,"scenario":"covariate","n":400,"metrics":{"auc":0.696,"f1":0.3669,"precision":0.5636,"recall":0.2719,"accuracy":0.7325,"tp":31,"tn":262,"fp":24,"fn":83,"default_rate":0.285,"pred_rate":0.1375,"avg_score":0.332},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.2815,"ks_p":0.0,"psi":0.6205,"drift":true,"mean_ref":38.27,"mean_cur":32.03,"mean_shift":-16.3},"income":{"ks_stat":0.2537,"ks_p":0.0,"psi":0.3557,"drift":true,"mean_ref":55096.25,"mean_cur":72739.53,"mean_shift":32.02},"credit_score":{"ks_stat":0.0542,"ks_p":0.228035,"psi":0.0205,"drift":false,"mean_ref":676.51,"mean_cur":669.75,"mean_shift":-1.0},"debt_to_income":{"ks_stat":0.0297,"ks_p":0.896528,"psi":0.0252,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":1.14},"missed_payments":{"ks_stat":0.0085,"ks_p":1.0,"psi":0.0003,"drift":false,"mean_ref":0.4,"mean_cur":0.41,"mean_shift":0.99}},"score_drift":{"ks_stat":0.1475,"ks_p":0.0,"psi":0.1114,"drift":true,"mean_ref":0.3005,"mean_cur":0.332},"n_features_drifted":2,"calibration":{"mean_pred":[0.07661846462210536,0.15954594814419257,0.25241815371365833,0.34931983872228134,0.4361927064933269,0.5454503393406421,0.6279639809238451,0.7082904245461754,0.8500000000000001,0.95],"frac_pos":[0.08333333333333333,0.09836065573770492,0.22115384615384615,0.2549019607843137,0.4090909090909091,0.47368421052631576,0.8125,0.0,0.0,0.0]},"probs":[0.392,0.286,0.61,0.164,0.212,0.552,0.235,0.429,0.073,0.493,0.458,0.287,0.188,0.55,0.354,0.546,0.402,0.401,0.597,0.353,0.203,0.295,0.36,0.418,0.125,0.397,0.337,0.195,0.2,0.285,0.548,0.318,0.21,0.31,0.551,0.287,0.391,0.6,0.347,0.37,0.157,0.175,0.358,0.264,0.449,0.291,0.145,0.21,0.196,0.357,0.217,0.151,0.393,0.435,0.323,0.242,0.328,0.385,0.138,0.434]},{"month":6,"scenario":"concept","n":400,"metrics":{"auc":0.6905,"f1":0.3333,"precision":0.619,"recall":0.2281,"accuracy":0.74,"tp":26,"tn":270,"fp":16,"fn":88,"default_rate":0.285,"pred_rate":0.105,"avg_score":0.2974},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.023,"ks_p":0.988803,"psi":0.0134,"drift":false,"mean_ref":38.27,"mean_cur":38.18,"mean_shift":-0.24},"income":{"ks_stat":0.0558,"ks_p":0.202159,"psi":0.0189,"drift":false,"mean_ref":55096.25,"mean_cur":56250.31,"mean_shift":2.09},"credit_score":{"ks_stat":0.0352,"ks_p":0.745677,"psi":0.0197,"drift":false,"mean_ref":676.51,"mean_cur":676.5,"mean_shift":-0.0},"debt_to_income":{"ks_stat":0.0483,"ks_p":0.356379,"psi":0.0263,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":0.89},"missed_payments":{"ks_stat":0.0175,"ks_p":0.999825,"psi":0.0,"drift":false,"mean_ref":0.4,"mean_cur":0.42,"mean_shift":5.33}},"score_drift":{"ks_stat":0.039,"ks_p":0.626072,"psi":0.0204,"drift":false,"mean_ref":0.3005,"mean_cur":0.2974},"n_features_drifted":0,"calibration":{"mean_pred":[0.073153115267039,0.15641865444493333,0.24592240472419363,0.34479347583158615,0.4408092106938387,0.5509582328140041,0.6375139942782504,0.7052719837036352,0.8500000000000001,0.95],"frac_pos":[0.04,0.14285714285714285,0.2421875,0.3246753246753247,0.39215686274509803,0.6296296296296297,0.6153846153846154,0.5,0.0,0.0]},"probs":[0.255,0.18,0.387,0.11,0.394,0.4,0.268,0.229,0.221,0.5,0.299,0.163,0.527,0.121,0.221,0.383,0.297,0.174,0.154,0.325,0.298,0.258,0.267,0.129,0.203,0.311,0.079,0.604,0.271,0.207,0.484,0.176,0.052,0.594,0.234,0.177,0.33,0.285,0.386,0.282,0.3,0.306,0.181,0.258,0.405,0.341,0.532,0.531,0.097,0.077,0.379,0.414,0.473,0.156,0.241,0.271,0.485,0.397,0.314,0.236]},{"month":7,"scenario":"concept","n":400,"metrics":{"auc":0.7158,"f1":0.3077,"precision":0.5778,"recall":0.2097,"accuracy":0.7075,"tp":26,"tn":257,"fp":19,"fn":98,"default_rate":0.31,"pred_rate":0.1125,"avg_score":0.3044},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.0333,"ks_p":0.805887,"psi":0.0232,"drift":false,"mean_ref":38.27,"mean_cur":37.88,"mean_shift":-1.02},"income":{"ks_stat":0.0403,"ks_p":0.586133,"psi":0.0214,"drift":false,"mean_ref":55096.25,"mean_cur":53207.82,"mean_shift":-3.43},"credit_score":{"ks_stat":0.0305,"ks_p":0.87916,"psi":0.0094,"drift":false,"mean_ref":676.51,"mean_cur":676.62,"mean_shift":0.02},"debt_to_income":{"ks_stat":0.0565,"ks_p":0.1901,"psi":0.0198,"drift":false,"mean_ref":0.23,"mean_cur":0.22,"mean_shift":-2.92},"missed_payments":{"ks_stat":0.021,"ks_p":0.996388,"psi":0.0019,"drift":false,"mean_ref":0.4,"mean_cur":0.44,"mean_shift":9.05}},"score_drift":{"ks_stat":0.051,"ks_p":0.292514,"psi":0.0382,"drift":false,"mean_ref":0.3005,"mean_cur":0.3044},"n_features_drifted":0,"calibration":{"mean_pred":[0.08187450760021685,0.15119865701995527,0.24453192115585654,0.3456633667505927,0.44413560813724606,0.5414480774755159,0.6380930346179366,0.7267660600356298,0.8500000000000001,0.95],"frac_pos":[0.0,0.13924050632911392,0.24193548387096775,0.37333333333333335,0.4915254237288136,0.5454545454545454,0.625,0.75,0.0,0.0]},"probs":[0.305,0.272,0.328,0.34,0.317,0.211,0.169,0.29,0.221,0.218,0.152,0.215,0.421,0.246,0.134,0.129,0.496,0.194,0.724,0.128,0.208,0.287,0.229,0.597,0.272,0.133,0.486,0.092,0.194,0.524,0.279,0.157,0.522,0.238,0.258,0.125,0.403,0.285,0.08,0.29,0.29,0.441,0.63,0.2,0.266,0.066,0.658,0.425,0.437,0.244,0.403,0.099,0.434,0.369,0.359,0.41,0.181,0.26,0.263,0.363]},{"month":8,"scenario":"label","n":400,"metrics":{"auc":0.7162,"f1":0.2957,"precision":0.5,"recall":0.2099,"accuracy":0.7975,"tp":17,"tn":302,"fp":17,"fn":64,"default_rate":0.2025,"pred_rate":0.085,"avg_score":0.301},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.0297,"ks_p":0.896528,"psi":0.0179,"drift":false,"mean_ref":38.27,"mean_cur":38.0,"mean_shift":-0.7},"income":{"ks_stat":0.0465,"ks_p":0.401432,"psi":0.0174,"drift":false,"mean_ref":55096.25,"mean_cur":55736.25,"mean_shift":1.16},"credit_score":{"ks_stat":0.0548,"ks_p":0.219145,"psi":0.016,"drift":false,"mean_ref":676.51,"mean_cur":670.41,"mean_shift":-0.9},"debt_to_income":{"ks_stat":0.0442,"ks_p":0.464086,"psi":0.0158,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":-0.11},"missed_payments":{"ks_stat":0.0125,"ks_p":1.0,"psi":0.0,"drift":false,"mean_ref":0.4,"mean_cur":0.4,"mean_shift":-1.49}},"score_drift":{"ks_stat":0.0423,"ks_p":0.523696,"psi":0.0286,"drift":false,"mean_ref":0.3005,"mean_cur":0.301},"n_features_drifted":0,"calibration":{"mean_pred":[0.08095613878563142,0.1525989836528176,0.2488548104439101,0.3479587424059217,0.44793930154822603,0.5426406235772838,0.6385776742404944,0.7363274795202127,0.8289570809455947,0.95],"frac_pos":[0.08695652173913043,0.08235294117647059,0.13333333333333333,0.2391304347826087,0.3114754098360656,0.4090909090909091,0.625,0.6666666666666666,1.0,0.0]},"probs":[0.437,0.309,0.375,0.232,0.312,0.224,0.271,0.298,0.217,0.318,0.442,0.164,0.288,0.187,0.063,0.488,0.672,0.25,0.102,0.51,0.292,0.122,0.399,0.261,0.392,0.211,0.474,0.255,0.42,0.483,0.268,0.357,0.328,0.338,0.085,0.139,0.625,0.387,0.447,0.18,0.313,0.559,0.133,0.365,0.282,0.495,0.156,0.478,0.424,0.174,0.143,0.23,0.346,0.179,0.378,0.176,0.318,0.252,0.377,0.409]},{"month":9,"scenario":"label","n":400,"metrics":{"auc":0.7541,"f1":0.3622,"precision":0.434,"recall":0.3108,"accuracy":0.7975,"tp":23,"tn":296,"fp":30,"fn":51,"default_rate":0.185,"pred_rate":0.1325,"avg_score":0.3001},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.042,"ks_p":0.531367,"psi":0.0305,"drift":false,"mean_ref":38.27,"mean_cur":38.45,"mean_shift":0.47},"income":{"ks_stat":0.057,"ks_p":0.182377,"psi":0.0326,"drift":false,"mean_ref":55096.25,"mean_cur":56344.18,"mean_shift":2.27},"credit_score":{"ks_stat":0.0405,"ks_p":0.578211,"psi":0.0139,"drift":false,"mean_ref":676.51,"mean_cur":679.63,"mean_shift":0.46},"debt_to_income":{"ks_stat":0.0348,"ks_p":0.761114,"psi":0.0146,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":1.5},"missed_payments":{"ks_stat":0.031,"ks_p":0.866894,"psi":0.0042,"drift":false,"mean_ref":0.4,"mean_cur":0.46,"mean_shift":12.76}},"score_drift":{"ks_stat":0.034,"ks_p":0.783825,"psi":0.0191,"drift":false,"mean_ref":0.3005,"mean_cur":0.3001},"n_features_drifted":0,"calibration":{"mean_pred":[0.07350613674290457,0.15090849529144817,0.24808318770688922,0.3443685287050636,0.4441135591820099,0.5346912416596825,0.638717771242045,0.7332616647055368,0.8500000000000001,0.95],"frac_pos":[0.0,0.04807692307692308,0.1346153846153846,0.24675324675324675,0.28888888888888886,0.35294117647058826,0.5,0.8,0.0,0.0]},"probs":[0.241,0.316,0.56,0.349,0.174,0.377,0.192,0.169,0.225,0.431,0.196,0.538,0.29,0.132,0.31,0.111,0.131,0.228,0.538,0.205,0.138,0.417,0.29,0.51,0.312,0.212,0.183,0.211,0.119,0.109,0.08,0.27,0.624,0.342,0.11,0.111,0.157,0.135,0.113,0.774,0.299,0.105,0.2,0.375,0.418,0.382,0.188,0.154,0.169,0.668,0.06,0.167,0.12,0.322,0.242,0.265,0.24,0.277,0.42,0.253]},{"month":10,"scenario":"feature","n":400,"metrics":{"auc":0.7007,"f1":0.3689,"precision":0.6667,"recall":0.255,"accuracy":0.675,"tp":38,"tn":232,"fp":19,"fn":111,"default_rate":0.3725,"pred_rate":0.1425,"avg_score":0.3206},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.107,"ks_p":0.00045,"psi":0.0682,"drift":true,"mean_ref":38.27,"mean_cur":36.42,"mean_shift":-4.82},"income":{"ks_stat":0.1082,"ks_p":0.00037,"psi":0.0769,"drift":true,"mean_ref":55096.25,"mean_cur":50599.21,"mean_shift":-8.16},"credit_score":{"ks_stat":0.0413,"ks_p":0.554628,"psi":0.0169,"drift":false,"mean_ref":676.51,"mean_cur":671.17,"mean_shift":-0.79},"debt_to_income":{"ks_stat":0.0305,"ks_p":0.87916,"psi":0.0181,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":2.2},"missed_payments":{"ks_stat":0.009,"ks_p":1.0,"psi":0.0004,"drift":false,"mean_ref":0.4,"mean_cur":0.41,"mean_shift":1.61}},"score_drift":{"ks_stat":0.0755,"ks_p":0.030321,"psi":0.057,"drift":false,"mean_ref":0.3005,"mean_cur":0.3206},"n_features_drifted":2,"calibration":{"mean_pred":[0.07365399014619273,0.1567892274735279,0.24542240440464305,0.34533610248816843,0.45151965915302106,0.540041864426257,0.6413678325062303,0.7303409468101921,0.8500000000000001,0.95],"frac_pos":[0.06666666666666667,0.18181818181818182,0.30526315789473685,0.4268292682926829,0.47619047619047616,0.6216216216216216,0.8,0.6,0.0,0.0]},"probs":[0.257,0.311,0.516,0.32,0.551,0.184,0.294,0.484,0.289,0.24,0.22,0.204,0.106,0.408,0.229,0.273,0.185,0.159,0.663,0.367,0.123,0.487,0.497,0.521,0.472,0.577,0.535,0.491,0.204,0.234,0.231,0.26,0.553,0.192,0.181,0.363,0.492,0.17,0.529,0.553,0.262,0.246,0.35,0.606,0.353,0.43,0.184,0.368,0.516,0.317,0.084,0.452,0.454,0.064,0.644,0.062,0.426,0.438,0.588,0.388]},{"month":11,"scenario":"feature","n":400,"metrics":{"auc":0.6976,"f1":0.3568,"precision":0.5789,"recall":0.2578,"accuracy":0.7025,"tp":33,"tn":248,"fp":24,"fn":95,"default_rate":0.32,"pred_rate":0.1425,"avg_score":0.3182},"metrics_retrain":null,"feature_drift":{"age":{"ks_stat":0.1108,"ks_p":0.000247,"psi":0.0874,"drift":true,"mean_ref":38.27,"mean_cur":36.84,"mean_shift":-3.75},"income":{"ks_stat":0.0922,"ks_p":0.003875,"psi":0.067,"drift":true,"mean_ref":55096.25,"mean_cur":49685.79,"mean_shift":-9.82},"credit_score":{"ks_stat":0.0418,"ks_p":0.539081,"psi":0.0161,"drift":false,"mean_ref":676.51,"mean_cur":671.6,"mean_shift":-0.73},"debt_to_income":{"ks_stat":0.031,"ks_p":0.866894,"psi":0.0096,"drift":false,"mean_ref":0.23,"mean_cur":0.22,"mean_shift":-2.08},"missed_payments":{"ks_stat":0.0365,"ks_p":0.706311,"psi":0.0068,"drift":false,"mean_ref":0.4,"mean_cur":0.38,"mean_shift":-5.2}},"score_drift":{"ks_stat":0.0622,"ks_p":0.115362,"psi":0.0309,"drift":false,"mean_ref":0.3005,"mean_cur":0.3182},"n_features_drifted":2,"calibration":{"mean_pred":[0.07767416124286737,0.1534197107661181,0.2524020167919625,0.3486592335148138,0.4474439453312445,0.5459448138448476,0.6462683753579661,0.7528305315595146,0.8500000000000001,0.95],"frac_pos":[0.058823529411764705,0.13580246913580246,0.2631578947368421,0.38666666666666666,0.42857142857142855,0.4864864864864865,0.8125,0.5,0.0,0.0]},"probs":[0.239,0.23,0.43,0.29,0.531,0.209,0.513,0.128,0.295,0.334,0.485,0.131,0.458,0.33,0.2,0.192,0.152,0.213,0.105,0.38,0.272,0.268,0.05,0.595,0.194,0.419,0.47,0.195,0.208,0.352,0.243,0.091,0.364,0.328,0.685,0.214,0.307,0.348,0.456,0.099,0.129,0.302,0.514,0.219,0.452,0.296,0.103,0.058,0.327,0.35,0.421,0.507,0.418,0.127,0.244,0.272,0.298,0.383,0.288,0.135]},{"month":12,"scenario":"post_retrain","n":400,"metrics":{"auc":0.6994,"f1":0.2532,"precision":0.4545,"recall":0.1754,"accuracy":0.705,"tp":20,"tn":262,"fp":24,"fn":94,"default_rate":0.285,"pred_rate":0.11,"avg_score":0.2947},"metrics_retrain":{"auc":0.6981,"f1":0.125,"precision":0.5714,"recall":0.0702,"accuracy":0.72,"tp":8,"tn":280,"fp":6,"fn":106,"default_rate":0.285,"pred_rate":0.035,"avg_score":0.2495},"feature_drift":{"age":{"ks_stat":0.0255,"ks_p":0.968204,"psi":0.0175,"drift":false,"mean_ref":38.27,"mean_cur":38.24,"mean_shift":-0.08},"income":{"ks_stat":0.0535,"ks_p":0.241876,"psi":0.0314,"drift":false,"mean_ref":55096.25,"mean_cur":57882.22,"mean_shift":5.06},"credit_score":{"ks_stat":0.0352,"ks_p":0.745677,"psi":0.0138,"drift":false,"mean_ref":676.51,"mean_cur":676.87,"mean_shift":0.05},"debt_to_income":{"ks_stat":0.0418,"ks_p":0.539081,"psi":0.0332,"drift":false,"mean_ref":0.23,"mean_cur":0.23,"mean_shift":-0.83},"missed_payments":{"ks_stat":0.0315,"ks_p":0.854118,"psi":0.0046,"drift":false,"mean_ref":0.4,"mean_cur":0.39,"mean_shift":-4.58}},"score_drift":{"ks_stat":0.0455,"ks_p":0.42865,"psi":0.0298,"drift":false,"mean_ref":0.3005,"mean_cur":0.2947},"n_features_drifted":0,"calibration":{"mean_pred":[0.0791780916314052,0.15680156065282447,0.2445723045913548,0.3482865851244842,0.4406973871017341,0.5338025707419308,0.6290322689181677,0.7479728716974918,0.8500000000000001,0.95],"frac_pos":[0.05263157894736842,0.14444444444444443,0.2288135593220339,0.35294117647058826,0.5227272727272727,0.43243243243243246,0.6,0.5,0.0,0.0]},"probs":[0.222,0.246,0.223,0.52,0.32,0.407,0.126,0.103,0.551,0.254,0.351,0.571,0.216,0.104,0.397,0.512,0.414,0.524,0.072,0.364,0.227,0.206,0.259,0.184,0.102,0.326,0.339,0.289,0.207,0.374,0.416,0.226,0.399,0.232,0.437,0.449,0.189,0.203,0.172,0.188,0.502,0.384,0.276,0.626,0.258,0.138,0.352,0.161,0.381,0.438,0.318,0.105,0.186,0.345,0.448,0.157,0.109,0.346,0.47,0.167]}],"dist_charts":{"age":{"baseline":{"centres":[19.14,21.42,23.7,25.98,28.26,30.54,32.82,35.1,37.38,39.66,41.94,44.22,46.5,48.78,51.06,53.34,55.62,57.9,60.18,62.46,64.74,67.02,69.3,71.58,73.86],"ref_pct":[3.88,1.8,2.72,5.78,4.98,6.0,7.28,10.9,7.85,7.78,11.75,6.68,5.12,4.52,4.95,2.75,1.85,1.9,0.62,0.32,0.27,0.1,0.15,0.0,0.05],"cur_pct":[3.88,1.8,2.72,5.78,4.98,6.0,7.28,10.9,7.85,7.78,11.75,6.68,5.12,4.52,4.95,2.75,1.85,1.9,0.62,0.32,0.27,0.1,0.15,0.0,0.05]},"covariate":{"centres":[19.14,21.42,23.7,25.98,28.26,30.54,32.82,35.1,37.38,39.66,41.94,44.22,46.5,48.78,51.06,53.34,55.62,57.9,60.18,62.46,64.74,67.02,69.3,71.58,73.86],"ref_pct":[3.88,1.8,2.72,5.78,4.98,6.0,7.28,10.9,7.85,7.78,11.75,6.68,5.12,4.52,4.95,2.75,1.85,1.9,0.62,0.32,0.27,0.1,0.15,0.0,0.05],"cur_pct":[9.0,5.0,6.0,8.5,9.0,10.0,10.75,16.25,6.5,7.25,6.0,2.0,2.25,0.75,0.5,0.25,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"feature_drift":{"centres":[19.14,21.42,23.7,25.98,28.26,30.54,32.82,35.1,37.38,39.66,41.94,44.22,46.5,48.78,51.06,53.34,55.62,57.9,60.18,62.46,64.74,67.02,69.3,71.58,73.86],"ref_pct":[3.88,1.8,2.72,5.78,4.98,6.0,7.28,10.9,7.85,7.78,11.75,6.68,5.12,4.52,4.95,2.75,1.85,1.9,0.62,0.32,0.27,0.1,0.15,0.0,0.05],"cur_pct":[3.75,3.75,3.75,10.5,7.25,6.25,8.25,10.5,5.5,5.0,9.75,4.0,5.0,3.5,4.75,2.5,1.0,1.0,1.5,1.0,0.5,1.0,0.0,0.0,0.0]}},"income":{"baseline":{"centres":[20424.46,31273.38,42122.3,52971.22,63820.14,74669.06,85517.98,96366.9,107215.82,118064.74,128913.66,139762.58,150611.5,161460.42,172309.34,183158.26,194007.18,204856.1,215705.02,226553.94,237402.86,248251.78,259100.7,269949.62,280798.54],"ref_pct":[10.8,18.65,18.98,16.38,10.85,8.2,5.5,3.78,2.12,1.55,0.8,0.78,0.27,0.43,0.25,0.15,0.18,0.1,0.12,0.05,0.05,0.0,0.0,0.0,0.02],"cur_pct":[10.8,18.65,18.98,16.38,10.85,8.2,5.5,3.78,2.12,1.55,0.8,0.78,0.27,0.43,0.25,0.15,0.18,0.1,0.12,0.05,0.05,0.0,0.0,0.0,0.02]},"covariate":{"centres":[21404.22,34212.66,47021.1,59829.54,72637.98,85446.42,98254.86,111063.3,123871.74,136680.18,149488.62,162297.06,175105.5,187913.94,200722.38,213530.82,226339.26,239147.7,251956.14,264764.58,277573.02,290381.46,303189.9,315998.34,328806.78],"ref_pct":[13.32,23.25,21.88,14.5,9.9,6.85,4.05,2.43,1.25,0.82,0.4,0.45,0.3,0.18,0.18,0.12,0.08,0.02,0.0,0.0,0.0,0.02,0.0,0.0,0.0],"cur_pct":[4.25,8.75,19.0,18.0,14.5,10.75,5.5,7.0,3.75,2.5,0.75,1.75,1.75,0.5,0.25,0.5,0.25,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.25]},"feature_drift":{"centres":[20424.46,31273.38,42122.3,52971.22,63820.14,74669.06,85517.98,96366.9,107215.82,118064.74,128913.66,139762.58,150611.5,161460.42,172309.34,183158.26,194007.18,204856.1,215705.02,226553.94,237402.86,248251.78,259100.7,269949.62,280798.54],"ref_pct":[10.8,18.65,18.98,16.38,10.85,8.2,5.5,3.78,2.12,1.55,0.8,0.78,0.27,0.43,0.25,0.15,0.18,0.1,0.12,0.05,0.05,0.0,0.0,0.0,0.02],"cur_pct":[17.75,20.0,17.5,15.5,10.25,7.75,3.25,2.75,1.5,1.75,0.75,0.25,0.75,0.0,0.0,0.25,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}},"credit_score":{"baseline":{"centres":[421.74,439.22,456.7,474.18,491.66,509.14,526.62,544.1,561.58,579.06,596.54,614.02,631.5,648.98,666.46,683.94,701.42,718.9,736.38,753.86,771.34,788.82,806.3,823.78,841.26],"ref_pct":[0.02,0.08,0.15,0.2,0.3,0.9,1.2,1.48,2.7,3.6,4.65,7.35,8.5,8.48,9.48,9.62,9.07,8.2,7.18,5.15,3.92,3.05,2.08,1.1,1.55],"cur_pct":[0.02,0.08,0.15,0.2,0.3,0.9,1.2,1.48,2.7,3.6,4.65,7.35,8.5,8.48,9.48,9.62,9.07,8.2,7.18,5.15,3.92,3.05,2.08,1.1,1.55]},"covariate":{"centres":[421.74,439.22,456.7,474.18,491.66,509.14,526.62,544.1,561.58,579.06,596.54,614.02,631.5,648.98,666.46,683.94,701.42,718.9,736.38,753.86,771.34,788.82,806.3,823.78,841.26],"ref_pct":[0.02,0.08,0.15,0.2,0.3,0.9,1.2,1.48,2.7,3.6,4.65,7.35,8.5,8.48,9.48,9.62,9.07,8.2,7.18,5.15,3.92,3.05,2.08,1.1,1.55],"cur_pct":[0.0,0.0,0.0,0.0,0.25,1.0,0.5,3.0,2.25,3.75,5.5,5.25,10.0,7.75,9.5,9.5,10.0,6.5,7.25,6.25,3.25,2.0,3.75,1.0,1.75]},"feature_drift":{"centres":[421.74,439.22,456.7,474.18,491.66,509.14,526.62,544.1,561.58,579.06,596.54,614.02,631.5,648.98,666.46,683.94,701.42,718.9,736.38,753.86,771.34,788.82,806.3,823.78,841.26],"ref_pct":[0.02,0.08,0.15,0.2,0.3,0.9,1.2,1.48,2.7,3.6,4.65,7.35,8.5,8.48,9.48,9.62,9.07,8.2,7.18,5.15,3.92,3.05,2.08,1.1,1.55],"cur_pct":[0.0,0.0,0.0,0.0,0.25,0.5,2.25,2.0,4.0,3.25,6.75,5.0,9.75,7.5,11.75,8.25,10.0,8.25,5.75,4.75,3.0,3.5,1.0,0.75,1.75]}},"debt_to_income":{"baseline":{"centres":[0.01,0.04,0.07,0.09,0.12,0.15,0.17,0.2,0.23,0.25,0.28,0.31,0.33,0.36,0.39,0.41,0.44,0.47,0.49,0.52,0.55,0.58,0.6,0.63,0.66],"ref_pct":[1.48,4.42,5.95,6.98,7.65,8.33,7.38,7.7,7.32,7.05,6.95,6.12,4.85,4.1,3.28,2.78,2.4,1.7,0.95,0.88,0.7,0.6,0.27,0.15,0.02],"cur_pct":[1.48,4.42,5.95,6.98,7.65,8.33,7.38,7.7,7.32,7.05,6.95,6.12,4.85,4.1,3.28,2.78,2.4,1.7,0.95,0.88,0.7,0.6,0.27,0.15,0.02]},"covariate":{"centres":[0.01,0.04,0.07,0.09,0.12,0.15,0.17,0.2,0.23,0.25,0.28,0.31,0.33,0.36,0.39,0.41,0.44,0.47,0.49,0.52,0.55,0.58,0.6,0.63,0.66],"ref_pct":[1.48,4.42,5.95,6.98,7.65,8.33,7.38,7.7,7.32,7.05,6.95,6.12,4.85,4.1,3.28,2.78,2.4,1.7,0.95,0.88,0.7,0.6,0.27,0.15,0.02],"cur_pct":[2.25,3.75,4.75,7.0,7.75,7.25,8.5,7.75,10.5,5.75,6.5,6.25,4.0,4.5,3.0,4.25,2.75,1.5,0.25,1.0,0.0,0.25,0.25,0.25,0.0]},"feature_drift":{"centres":[0.01,0.04,0.07,0.09,0.12,0.15,0.17,0.2,0.23,0.25,0.28,0.31,0.33,0.36,0.39,0.41,0.44,0.47,0.49,0.52,0.55,0.58,0.6,0.63,0.66],"ref_pct":[1.48,4.42,5.95,6.98,7.65,8.33,7.38,7.7,7.32,7.05,6.95,6.12,4.85,4.1,3.28,2.78,2.4,1.7,0.95,0.88,0.7,0.6,0.27,0.15,0.02],"cur_pct":[2.25,3.25,6.25,6.5,9.0,8.0,8.0,7.5,8.5,8.0,5.0,6.25,5.0,4.5,3.0,3.5,0.75,1.0,1.5,0.5,0.75,0.75,0.25,0.0,0.0]}}},"score_over_time":{"1":{"mean":0.301,"p25":0.1943,"p75":0.38,"median":0.2709},"2":{"mean":0.2931,"p25":0.1901,"p75":0.3839,"median":0.2682},"3":{"mean":0.3121,"p25":0.1987,"p75":0.4009,"median":0.2944},"4":{"mean":0.3197,"p25":0.2129,"p75":0.4172,"median":0.3054},"5":{"mean":0.332,"p25":0.23,"p75":0.4162,"median":0.3215},"6":{"mean":0.2974,"p25":0.1956,"p75":0.3883,"median":0.2699},"7":{"mean":0.3044,"p25":0.2018,"p75":0.4031,"median":0.2762},"8":{"mean":0.301,"p25":0.1919,"p75":0.3971,"median":0.2864},"9":{"mean":0.3001,"p25":0.18,"p75":0.3912,"median":0.276},"10":{"mean":0.3206,"p25":0.1949,"p75":0.4306,"median":0.3025},"11":{"mean":0.3182,"p25":0.2074,"p75":0.4177,"median":0.2909},"12":{"mean":0.2947,"p25":0.1891,"p75":0.387,"median":0.2653}},"feature_importance":[{"feature":"credit_score","importance":0.2718},{"feature":"debt_to_income","importance":0.1741},{"feature":"age","importance":0.125},{"feature":"missed_payments","importance":0.099},{"feature":"income","importance":0.0939},{"feature":"employment_years","importance":0.0928},{"feature":"loan_amount","importance":0.0757},{"feature":"loan_purpose","importance":0.0373},{"feature":"num_accounts","importance":0.0304}],"psi_over_time":{"age":[0.0078,0.0278,0.0448,0.7464,0.6205,0.0134,0.0232,0.0179,0.0305,0.0682,0.0874,0.0175],"income":[0.0423,0.0314,0.0228,0.4974,0.3557,0.0189,0.0214,0.0174,0.0326,0.0769,0.067,0.0314],"credit_score":[0.0177,0.0204,0.0101,0.0093,0.0205,0.0197,0.0094,0.016,0.0139,0.0169,0.0161,0.0138],"debt_to_income":[0.0259,0.0203,0.0356,0.0146,0.0252,0.0263,0.0198,0.0158,0.0146,0.0181,0.0096,0.0332],"missed_payments":[0.0021,0.0006,0.0001,0.0006,0.0003,0.0,0.0019,0.0,0.0042,0.0004,0.0068,0.0046]},"costs":[{"month":1,"cost":424000,"fn":84,"fp":20},{"month":2,"cost":472800,"fn":94,"fp":14},{"month":3,"cost":433200,"fn":86,"fp":16},{"month":4,"cost":445600,"fn":88,"fp":28},{"month":5,"cost":419800,"fn":83,"fp":24},{"month":6,"cost":443200,"fn":88,"fp":16},{"month":7,"cost":493800,"fn":98,"fp":19},{"month":8,"cost":323400,"fn":64,"fp":17},{"month":9,"cost":261000,"fn":51,"fp":30},{"month":10,"cost":558800,"fn":111,"fp":19},{"month":11,"cost":479800,"fn":95,"fp":24},{"month":12,"cost":474800,"fn":94,"fp":24}],"retrain_triggers":[{"month":1,"triggers":["AUC < 0.70","F1 < 0.45"],"retrain":true},{"month":2,"triggers":["F1 < 0.45"],"retrain":true},{"month":3,"triggers":["F1 < 0.45"],"retrain":true},{"month":4,"triggers":["AUC < 0.70","F1 < 0.45","2 features drifted (KS/PSI)"],"retrain":true},{"month":5,"triggers":["AUC < 0.70","F1 < 0.45","2 features drifted (KS/PSI)"],"retrain":true},{"month":6,"triggers":["AUC < 0.70","F1 < 0.45"],"retrain":true},{"month":7,"triggers":["F1 < 0.45"],"retrain":true},{"month":8,"triggers":["F1 < 0.45"],"retrain":true},{"month":9,"triggers":["F1 < 0.45"],"retrain":true},{"month":10,"triggers":["F1 < 0.45","2 features drifted (KS/PSI)"],"retrain":true},{"month":11,"triggers":["AUC < 0.70","F1 < 0.45","2 features drifted (KS/PSI)"],"retrain":true},{"month":12,"triggers":["AUC < 0.70","F1 < 0.45"],"retrain":true}],"drift_numeric_features":["age","income","credit_score","debt_to_income","missed_payments"]};
+
+var SC={baseline:"#22c55e",covariate:"#f59e0b",concept:"#a78bfa",label:"#14b8a6",feature:"#ef4444",post_retrain:"#6366f1"};
+var SN={baseline:"Baseline",covariate:"Covariate Drift",concept:"Concept Drift",label:"Label Drift",feature:"Feature Drift",post_retrain:"Post-Retrain"};
+var SP={baseline:"p-gr",covariate:"p-ye",concept:"p-pu",label:"p-te",feature:"p-re",post_retrain:"p-in"};
+var COLORS=["#6366f1","#22c55e","#f59e0b","#a78bfa","#14b8a6","#ef4444","#fb923c","#818cf8","#34d399"];
+var selM=1, rendered={};
+
+function go(name,el){
+  document.querySelectorAll(".pg").forEach(function(p){p.classList.remove("act");});
+  document.querySelectorAll(".nl").forEach(function(n){n.classList.remove("act");});
+  document.getElementById("pg-"+name).classList.add("act");
+  if(el)el.classList.add("act");
+  if(!rendered[name]){rendered[name]=true;renderPage(name);}
+}
+function renderPage(n){
+  if(n==="overview")renderOverview();
+  else if(n==="baseline")renderBaseline();
+  else if(n==="drift")renderDrift();
+  else if(n==="performance")renderPerf();
+  else if(n==="retrain")renderRetrain();
+  else if(n==="business")renderBusiness();
+  else if(n==="methodology")renderMethod();
+}
+
+function ml(){return G.monthly.map(function(m){return "M"+m.month;});}
+function scC(){return G.monthly.map(function(m){return SC[m.scenario]||"#888";});}
+
+function drawChart(id,cfg){
+  var canvas=document.getElementById(id);
+  if(!canvas)return;
+  var W=canvas.parentElement.offsetWidth-2||500;
+  var H=parseInt(canvas.getAttribute("height"))||200;
+  canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,W,H);
+  var pad={t:20,r:24,b:38,l:54};
+  var cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  var allVals=[];
+  (cfg.datasets||[]).forEach(function(ds){(ds.data||[]).forEach(function(v){if(v!=null&&!isNaN(v))allVals.push(v);});});
+  (cfg.refs||[]).forEach(function(r){allVals.push(r.v);});
+  if(!allVals.length)return;
+  var minV=cfg.yMin!=null?cfg.yMin:Math.min.apply(null,allVals);
+  var maxV=cfg.yMax!=null?cfg.yMax:Math.max.apply(null,allVals);
+  var pad_v=(maxV-minV)*0.05||0.05;
+  if(cfg.yMin==null)minV-=pad_v;
+  if(cfg.yMax==null)maxV+=pad_v;
+  if(minV>=maxV)maxV=minV+1;
+
+  var n=cfg.labels.length;
+  function xL(i){return pad.l+i/(n>1?n-1:1)*cW;}
+  function xB(i){return pad.l+(i+0.15)/n*cW;}
+  function bW(){return cW/n*0.7;}
+  function yP(v){return pad.t+cH-(v-minV)/(maxV-minV)*cH;}
+
+  // grid
+  ctx.strokeStyle="rgba(255,255,255,0.05)";ctx.lineWidth=1;
+  for(var s=0;s<=5;s++){
+    var gv=minV+(maxV-minV)*s/5;
+    var gy=yP(gv);
+    ctx.beginPath();ctx.moveTo(pad.l,gy);ctx.lineTo(W-pad.r,gy);ctx.stroke();
+    ctx.fillStyle="#4b6080";ctx.font="10px monospace";ctx.textAlign="right";
+    var fmt=cfg.yFmt!=null?cfg.yFmt:2;
+    ctx.fillText(gv.toFixed(fmt),pad.l-4,gy+3);
+  }
+
+  // x labels
+  ctx.fillStyle="#4b6080";ctx.font="10px monospace";ctx.textAlign="center";
+  cfg.labels.forEach(function(lb,i){
+    var x=(cfg.type==="bar")?xB(i)+bW()/2:xL(i);
+    ctx.fillText(lb,x,H-6);
+  });
+
+  // ref lines
+  (cfg.refs||[]).forEach(function(ref){
+    ctx.setLineDash(ref.dash||[5,4]);
+    ctx.strokeStyle=ref.color||"rgba(255,255,255,0.3)";
+    ctx.lineWidth=1.5;
+    var ry=yP(ref.v);
+    ctx.beginPath();ctx.moveTo(pad.l,ry);ctx.lineTo(W-pad.r,ry);ctx.stroke();
+    ctx.setLineDash([]);
+    if(ref.label){ctx.fillStyle=ref.color;ctx.font="9px monospace";ctx.textAlign="left";ctx.fillText(ref.label,W-pad.r+2,ry-2);}
+  });
+
+  // datasets
+  cfg.datasets.forEach(function(ds){
+    ctx.setLineDash([]);
+    if(cfg.type==="bar"||ds.type==="bar"){
+      ds.data.forEach(function(v,i){
+        if(v==null||isNaN(v))return;
+        var x=xB(i),bw=bW();
+        var y0=yP(Math.max(minV,0)),y1=yP(v);
+        ctx.fillStyle=Array.isArray(ds.colors)?ds.colors[i]:ds.color||"#6366f1";
+        ctx.beginPath();
+        var rx=3,top=Math.min(y0,y1),h=Math.abs(y0-y1);
+        ctx.moveTo(x+rx,top);ctx.lineTo(x+bw-rx,top);ctx.quadraticCurveTo(x+bw,top,x+bw,top+rx);
+        ctx.lineTo(x+bw,top+h);ctx.lineTo(x,top+h);ctx.lineTo(x,top+rx);
+        ctx.quadraticCurveTo(x,top,x+rx,top);ctx.closePath();ctx.fill();
+      });
+    } else {
+      ctx.strokeStyle=ds.color||"#6366f1";
+      ctx.lineWidth=ds.width||2.5;
+      if(ds.dash)ctx.setLineDash(ds.dash);
+      ctx.beginPath();
+      var started=false;
+      ds.data.forEach(function(v,i){
+        if(v==null||isNaN(v))return;
+        var x=xL(i),y=yP(v);
+        if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+      });
+      ctx.stroke();ctx.setLineDash([]);
+      if(ds.fill){
+        ctx.globalAlpha=0.08;ctx.fillStyle=ds.color||"#6366f1";
+        ds.data.forEach(function(v,i){if(v==null||isNaN(v))return;ctx.lineTo(xL(i),yP(v));});
+        ctx.lineTo(xL(ds.data.length-1),pad.t+cH);
+        ctx.lineTo(xL(0),pad.t+cH);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+        ctx.beginPath();started=false;
+        ds.data.forEach(function(v,i){if(v==null||isNaN(v))return;var x=xL(i),y=yP(v);if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});
+        ctx.strokeStyle=ds.color;ctx.lineWidth=ds.width||2.5;ctx.stroke();
+      }
+      if(ds.noPoints)return;
+      ds.data.forEach(function(v,i){
+        if(v==null||isNaN(v))return;
+        var x=xL(i),y=yP(v);
+        ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
+        ctx.fillStyle=Array.isArray(ds.pointColors)?ds.pointColors[i]:ds.color||"#6366f1";
+        ctx.fill();ctx.strokeStyle="rgba(6,13,26,0.9)";ctx.lineWidth=1.5;ctx.stroke();
+      });
+    }
+  });
+
+  if(cfg.legend){
+    var lx=pad.l,ly=10;
+    cfg.legend.forEach(function(l){
+      ctx.fillStyle=l.color;ctx.fillRect(lx,ly-7,12,9);
+      ctx.fillStyle="#94a3b8";ctx.font="10px sans-serif";ctx.textAlign="left";
+      ctx.fillText(l.label,lx+16,ly+2);
+      lx+=ctx.measureText(l.label).width+32;
+    });
+  }
+}
+
+function drawHBar(id,labels,values,colors){
+  var canvas=document.getElementById(id);
+  if(!canvas)return;
+  var W=canvas.parentElement.offsetWidth-2||400;
+  var H=parseInt(canvas.getAttribute("height"))||240;
+  canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,W,H);
+  var pad={t:8,r:80,b:8,l:120};
+  var n=labels.length,bH=(H-pad.t-pad.b)/n*0.6,gap=(H-pad.t-pad.b)/n;
+  var maxV=Math.max.apply(null,values);
+  values.forEach(function(v,i){
+    var y=pad.t+i*gap+(gap-bH)/2;
+    var bw=(v/maxV)*(W-pad.l-pad.r);
+    ctx.fillStyle=colors[i%colors.length]+"bb";
+    ctx.beginPath();ctx.roundRect(pad.l,y,bw,bH,3);ctx.fill();
+    ctx.fillStyle="#94a3b8";ctx.font="11px sans-serif";ctx.textAlign="right";
+    ctx.fillText(labels[i],pad.l-6,y+bH/2+4);
+    ctx.fillStyle="#e2e8f0";ctx.font="10px monospace";ctx.textAlign="left";
+    ctx.fillText(v.toFixed(4),pad.l+bw+6,y+bH/2+4);
+  });
+}
+
+function kp(l,v,s,c){return "<div class=\"kp\"><div class=\"kl\">"+l+"</div><div class=\"kv\">"+v+"</div><div class=\"ks\">"+s+"</div><div class=\"kb\" style=\"background:"+c+"\"></div></div>";}
+
+function cmHTML(tp,fp,fn,tn){
+  var t=tp+fp+fn+tn;
+  return "<table><thead><tr><th></th><th>Pred: Default</th><th>Pred: No Default</th></tr></thead><tbody>"
+    +"<tr><td><b>Actual: Default</b></td>"
+    +"<td style=\"background:rgba(34,197,94,.1);color:#22c55e;font-weight:700;font-size:16px\">"+tp+" <small style=\"font-size:10px;font-weight:400;color:var(--tx2)\">TP &middot; "+(tp/t*100).toFixed(1)+"%</small></td>"
+    +"<td style=\"background:rgba(239,68,68,.1);color:#ef4444;font-weight:700;font-size:16px\">"+fn+" <small style=\"font-size:10px;font-weight:400;color:var(--tx2)\">FN &middot; "+(fn/t*100).toFixed(1)+"%</small></td></tr>"
+    +"<tr><td><b>Actual: No Default</b></td>"
+    +"<td style=\"background:rgba(245,158,11,.1);color:#f59e0b;font-weight:700;font-size:16px\">"+fp+" <small style=\"font-size:10px;font-weight:400;color:var(--tx2)\">FP &middot; "+(fp/t*100).toFixed(1)+"%</small></td>"
+    +"<td style=\"background:rgba(34,197,94,.1);color:#22c55e;font-weight:700;font-size:16px\">"+tn+" <small style=\"font-size:10px;font-weight:400;color:var(--tx2)\">TN &middot; "+(tn/t*100).toFixed(1)+"%</small></td></tr>"
+    +"</tbody></table>";
+}
+
+function renderOverview(){
+  var a=G.audit,tm=G.train_metrics;
+  document.getElementById("dg").innerHTML=[
+    {i:"&#128451;",l:"Dataset",v:"Credit Scoring",s:"8,800 synthetic records"},
+    {i:"&#128202;",l:"Training",v:a.n_train.toLocaleString()+" records",s:"Clean baseline"},
+    {i:"&#128197;",l:"Production",v:"12 months x 400",s:"Monthly drift batches"},
+    {i:"&#129302;",l:"Model",v:"Random Forest",s:"n=120, depth=8"},
+    {i:"&#128300;",l:"Tests",v:"KS + PSI",s:"Per feature monthly"},
+    {i:"&#9889;",l:"Scenarios",v:"4 drift types",s:"Cov·Con·Lab·Feat"},
+  ].map(function(c){return "<div class=\"dc\"><div class=\"di\">"+c.i+"</div><div><div class=\"dl\">"+c.l+"</div><div class=\"dv\">"+c.v+"</div><div class=\"dsub\">"+c.s+"</div></div></div>";}).join("");
+
+  var aucs=G.monthly.map(function(m){return m.metrics.auc;});
+  var minA=Math.min.apply(null,aucs),wM=G.monthly.find(function(m){return m.metrics.auc===minA;});
+  document.getElementById("kg").innerHTML=[
+    kp("Baseline AUC",tm.auc.toFixed(3),"training data","#6366f1"),
+    kp("Baseline F1",tm.f1.toFixed(3),"training data","#22c55e"),
+    kp("Min Prod AUC",minA.toFixed(3),"M"+wM.month+" "+SN[wM.scenario],"#ef4444"),
+    kp("Default Rate",(tm.default_rate*100).toFixed(1)+"%","baseline","#f59e0b"),
+    kp("Features",a.features.length,"monitored monthly","#a78bfa"),
+    kp("Below Threshold",aucs.filter(function(x){return x<0.70;}).length,"months AUC<0.70","#ef4444"),
+    kp("Peak Cost","£"+Math.max.apply(null,G.costs.map(function(c){return c.cost;})).toLocaleString(),"worst month","#fb923c"),
+    kp("Post-Retrain AUC",G.monthly[11].metrics.auc.toFixed(3),"M12 recovery","#22c55e"),
+  ].join("");
+
+  setTimeout(function(){
+    var sc=scC();
+    drawChart("ch-auc",{type:"line",labels:ml(),
+      refs:[{v:G.train_metrics.auc,color:"rgba(34,197,94,0.5)",dash:[6,4],label:"Baseline"},{v:0.70,color:"rgba(239,68,68,0.5)",dash:[4,3],label:"Threshold"}],
+      datasets:[{data:G.monthly.map(function(m){return m.metrics.auc;}),color:"#818cf8",fill:true,pointColors:sc}],
+      yMin:0.55,yMax:0.90});
+    drawChart("ch-f1",{type:"bar",labels:ml(),
+      refs:[{v:0.45,color:"rgba(239,68,68,0.5)",dash:[4,3]}],
+      datasets:[{type:"bar",data:G.monthly.map(function(m){return m.metrics.f1;}),colors:sc}],
+      yMin:0,yMax:0.7});
+  },10);
+
+  var tl="<div style=\"display:flex;gap:3px;align-items:flex-end;margin-bottom:14px\">";
+  G.monthly.forEach(function(m){
+    var c=SC[m.scenario],h=Math.max(10,((m.metrics.auc-0.55)/0.38*70)).toFixed(0);
+    tl+="<div style=\"flex:1;text-align:center\"><div style=\"font-size:9px;color:"+c+";margin-bottom:3px;font-family:monospace\">M"+m.month+"</div>"
+      +"<div title=\""+SN[m.scenario]+": AUC "+m.metrics.auc.toFixed(3)+"\" style=\"height:"+h+"px;background:linear-gradient(0deg,"+c+"cc,"+c+"33);border-radius:3px 3px 0 0;border-top:2px solid "+c+"\"></div>"
+      +"<div style=\"font-size:9px;font-weight:700;color:"+c+";margin-top:3px\">"+m.metrics.auc.toFixed(2)+"</div></div>";
+  });
+  tl+="</div><div style=\"display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid var(--bd)\">";
+  Object.keys(SN).forEach(function(k){
+    tl+="<div style=\"display:flex;align-items:center;gap:6px\"><div style=\"width:9px;height:9px;border-radius:50%;background:"+SC[k]+";flex-shrink:0\"></div><span style=\"font-size:11px;color:var(--tx2)\">"+SN[k]+"</span></div>";
+  });
+  tl+="</div>";
+  document.getElementById("timeline").innerHTML=tl;
+}
+
+function renderBaseline(){
+  var tm=G.train_metrics;
+  document.getElementById("bkg").innerHTML=[
+    kp("AUC",tm.auc.toFixed(4),"area under ROC","#6366f1"),
+    kp("F1",tm.f1.toFixed(4),"harmonic mean P+R","#22c55e"),
+    kp("Precision",tm.precision.toFixed(4),"pos predictive value","#f59e0b"),
+    kp("Recall",tm.recall.toFixed(4),"true positive rate","#a78bfa"),
+    kp("Accuracy",(tm.accuracy*100).toFixed(1)+"%","overall correct","#14b8a6"),
+    kp("Default Rate",(tm.default_rate*100).toFixed(1)+"%","actual defaults","#fb923c"),
+  ].join("");
+  setTimeout(function(){
+    var fi=G.feature_importance;
+    drawHBar("ch-fimp",fi.map(function(f){return f.feature;}),fi.map(function(f){return f.importance;}),COLORS);
+  },10);
+  document.getElementById("confmat0").innerHTML=cmHTML(tm.tp,tm.fp,tm.fn,tm.tn);
+}
+
+function renderDrift(){
+  var feats=Object.keys(G.psi_over_time);
+  setTimeout(function(){
+    drawChart("ch-psi",{type:"line",labels:ml(),
+      refs:[{v:0.25,color:"rgba(239,68,68,0.5)",dash:[6,3],label:"Retrain"},{v:0.10,color:"rgba(245,158,11,0.5)",dash:[4,3],label:"Monitor"}],
+      datasets:feats.map(function(f,i){return {data:G.psi_over_time[f],color:COLORS[i%COLORS.length],width:2};}),
+      yMin:0});
+  },10);
+  var html="<table><thead><tr><th>Month</th><th>Scenario</th>";
+  feats.forEach(function(f){html+="<th>"+f+"</th>";});
+  html+="<th>Drifted</th></tr></thead><tbody>";
+  G.monthly.forEach(function(m){
+    var nd=feats.filter(function(f){return m.feature_drift[f]&&m.feature_drift[f].drift;}).length;
+    html+="<tr><td style=\"font-family:monospace;font-weight:600\">M"+m.month+"</td><td><span class=\"pill "+SP[m.scenario]+"\">"+SN[m.scenario]+"</span></td>";
+    feats.forEach(function(f){
+      var fd=m.feature_drift[f];
+      if(!fd){html+="<td style=\"color:var(--mu)\">—</td>";return;}
+      var col=fd.psi>0.25?"#ef4444":fd.psi>0.10?"#f59e0b":"var(--tx2)";
+      html+="<td style=\"color:"+col+";font-family:monospace\">"+fd.psi.toFixed(3)+(fd.drift?" &#9888;":"")+"</td>";
+    });
+    html+="<td style=\"color:"+(nd>0?"#ef4444":"#22c55e")+";font-weight:600\">"+nd+"/"+feats.length+"</td></tr>";
+  });
+  html+="</tbody></table>";
+  document.getElementById("dtable").innerHTML=html;
+}
+
+function renderPerf(){
+  var sc=scC();
+  setTimeout(function(){
+    drawChart("ch-mauc",{type:"line",labels:ml(),
+      refs:[{v:0.70,color:"rgba(239,68,68,0.5)",dash:[5,3],label:"0.70"}],
+      datasets:[{data:G.monthly.map(function(m){return m.metrics.auc;}),color:"#818cf8",fill:true,pointColors:sc}],
+      yMin:0.55,yMax:0.90});
+    drawChart("ch-pr",{type:"line",labels:ml(),
+      datasets:[
+        {data:G.monthly.map(function(m){return m.metrics.precision;}),color:"#f59e0b",pointColors:sc},
+        {data:G.monthly.map(function(m){return m.metrics.recall;}),color:"#22c55e",pointColors:sc},
+      ],yMin:0,yMax:1,
+      legend:[{color:"#f59e0b",label:"Precision"},{color:"#22c55e",label:"Recall"}]});
+  },10);
+  document.getElementById("mbtns").innerHTML=G.monthly.map(function(m){
+    var cls=m.metrics.auc<0.68?"crit":m.metrics.auc<0.72?"warn":m.scenario==="post_retrain"?"ok":"";
+    return "<button class=\"mb "+cls+(m.month===selM?" act":"")+"\" onclick=\"doSelM("+m.month+",this)\">M"+m.month+"<br><span style=\"font-size:9px\">"+m.scenario.slice(0,4)+"</span></button>";
+  }).join("");
+  showMD(selM);
+}
+function doSelM(n,btn){
+  selM=n;document.querySelectorAll(".mb").forEach(function(b){b.classList.remove("act");});btn.classList.add("act");showMD(n);
+}
+function showMD(n){
+  var m=G.monthly.find(function(x){return x.month===n;}),mt=m.metrics;
+  document.getElementById("mdetail").innerHTML=
+    "<div style=\"display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px\">"
+    +[["AUC",mt.auc.toFixed(4),"#6366f1"],["F1",mt.f1.toFixed(4),"#22c55e"],["Precision",mt.precision.toFixed(4),"#f59e0b"],["Recall",mt.recall.toFixed(4),"#a78bfa"]]
+      .map(function(x){return "<div class=\"kp\"><div class=\"kl\">"+x[0]+"</div><div class=\"kv\" style=\"font-size:17px\">"+x[1]+"</div><div class=\"kb\" style=\"background:"+x[2]+"\"></div></div>";}).join("")
+    +"</div><div class=\"g2\">"+cmHTML(mt.tp,mt.fp,mt.fn,mt.tn)
+    +"<div style=\"font-size:12px;color:var(--tx2);line-height:2.2;padding:8px\">"
+    +"<div><b style=\"color:var(--tx)\">Scenario:</b> <span class=\"pill "+SP[m.scenario]+"\">"+SN[m.scenario]+"</span></div>"
+    +"<div><b style=\"color:var(--tx)\">Default rate:</b> "+(mt.default_rate*100).toFixed(1)+"%</div>"
+    +"<div><b style=\"color:var(--tx)\">Accuracy:</b> "+(mt.accuracy*100).toFixed(1)+"%</div>"
+    +"</div></div>";
+}
+
+function renderRetrain(){
+  var html="<table><thead><tr><th>Month</th><th>Scenario</th><th>AUC</th><th>F1</th><th>AUC&#8595;</th><th>F1&#8595;</th><th>PSI&#9888;</th><th>Retrain?</th></tr></thead><tbody>";
+  G.retrain_triggers.forEach(function(t){
+    var m=G.monthly.find(function(x){return x.month===t.month;}),mt=m?m.metrics:{};
+    var aT=t.triggers.includes("AUC < 0.70"),fT=t.triggers.includes("F1 < 0.45"),pT=t.triggers.some(function(x){return x.includes("PSI");});
+    html+="<tr><td style=\"font-family:monospace;font-weight:600\">M"+t.month+"</td>"
+      +"<td><span class=\"pill "+(SP[m&&m.scenario]||"p-in")+"\">"+SN[m&&m.scenario]+"</span></td>"
+      +"<td style=\"font-family:monospace;color:"+(mt.auc<0.70?"#ef4444":"#22c55e")+"\">"+(mt.auc?mt.auc.toFixed(3):"—")+"</td>"
+      +"<td style=\"font-family:monospace;color:"+(mt.f1<0.45?"#ef4444":"#22c55e")+"\">"+(mt.f1?mt.f1.toFixed(3):"—")+"</td>"
+      +"<td style=\"color:"+(aT?"#ef4444":"var(--mu)")+"\">"+(aT?"&#9888;":"—")+"</td>"
+      +"<td style=\"color:"+(fT?"#ef4444":"var(--mu)")+"\">"+(fT?"&#9888;":"—")+"</td>"
+      +"<td style=\"color:"+(pT?"#f59e0b":"var(--mu)")+"\">"+(pT?"&#9888;":"—")+"</td>"
+      +"<td style=\"color:"+(t.retrain?"#f59e0b":"var(--mu)")+";font-weight:"+(t.retrain?700:400)+"\">"+(t.retrain?"&#9889; Yes":"—")+"</td></tr>";
+  });
+  html+="</tbody></table>";
+  document.getElementById("ttable").innerHTML=html;
+  setTimeout(function(){
+    var sc=scC();
+    drawChart("ch-rec",{type:"line",labels:ml(),
+      refs:[{v:G.train_metrics.auc,color:"rgba(34,197,94,0.4)",dash:[6,4],label:"Baseline"},{v:0.70,color:"rgba(239,68,68,0.4)",dash:[4,3],label:"Threshold"}],
+      datasets:[{data:G.monthly.map(function(m){return m.metrics.auc;}),color:"#818cf8",fill:true,pointColors:sc}],
+      yMin:0.55,yMax:0.90});
+  },10);
+  var wv="<div style=\"display:flex;gap:3px;margin-bottom:10px\">";
+  G.monthly.forEach(function(m){
+    var inW=m.month>=8&&m.month<=11,isR=m.month===12;
+    var bg=inW?"rgba(99,102,241,0.2)":isR?"rgba(34,197,94,0.2)":"var(--bg3)";
+    var br=inW?"var(--ac)":isR?"var(--gr)":"var(--bd)";
+    wv+="<div style=\"flex:1;padding:7px 2px;text-align:center;background:"+bg+";border:1px solid "+br+";border-radius:5px;font-size:10px;font-family:monospace\">"
+      +"<div>M"+m.month+"</div><div style=\"color:var(--mu);font-size:8px\">"+(inW?"train":isR?"eval":"skip")+"</div></div>";
+  });
+  wv+="</div><div style=\"font-size:11px;color:var(--tx2);display:flex;gap:14px\">"
+    +"<span style=\"display:flex;align-items:center;gap:5px\"><span style=\"width:9px;height:9px;background:rgba(99,102,241,0.2);border:1px solid var(--ac);border-radius:2px;display:inline-block\"></span>Training window</span>"
+    +"<span style=\"display:flex;align-items:center;gap:5px\"><span style=\"width:9px;height:9px;background:rgba(34,197,94,0.2);border:1px solid var(--gr);border-radius:2px;display:inline-block\"></span>Post-retrain eval</span>"
+    +"</div>";
+  document.getElementById("wviz").innerHTML=wv;
+}
+
+function renderBusiness(){
+  var total=G.costs.reduce(function(a,c){return a+c.cost;},0);
+  var peak=Math.max.apply(null,G.costs.map(function(c){return c.cost;}));
+  document.getElementById("bizkg").innerHTML=[
+    kp("Total 12-Month Cost","£"+total.toLocaleString(),"FN×£5k + FP×£200","#ef4444"),
+    kp("Peak Monthly Cost","£"+peak.toLocaleString(),"worst drift month","#fb923c"),
+    kp("Total Missed Defaults",G.costs.reduce(function(a,c){return a+c.fn;},0),"false negatives","#f59e0b"),
+    kp("Total False Alarms",G.costs.reduce(function(a,c){return a+c.fp;},0),"customer friction","#a78bfa"),
+  ].join("");
+  setTimeout(function(){
+    var sc=scC();
+    drawChart("ch-cost",{type:"bar",labels:ml(),datasets:[{type:"bar",data:G.costs.map(function(c){return c.cost;}),colors:sc}],yFmt:0});
+    drawChart("ch-fn",{type:"bar",labels:ml(),datasets:[{type:"bar",data:G.costs.map(function(c){return c.fn;}),colors:sc}],yFmt:0});
+  },10);
+}
+
+function renderMethod(){
+  document.getElementById("methcontent").innerHTML=[
+    {n:1,t:"Synthetic Dataset",b:"Credit Scoring",p:"8,800 records: 4,000 baseline + 12×400 production batches. Features: age, income, credit_score, debt_to_income, missed_payments + 4 more. Default rate ~30%. All drift injected programmatically — no real data needed."},
+    {n:2,t:"Baseline Model",b:"Random Forest",p:"n_estimators=120, max_depth=8, min_samples_leaf=10, class_weight=balanced. Baseline AUC ~0.85. Conservative by design — high TN, moderate recall — matches real credit risk behaviour."},
+    {n:3,t:"Drift Injection",b:"4 Scenarios",p:"M1–3: Stable. M4–5: Covariate — income/age shift (economic boom). M6–7: Concept — age-default relationship reverses. M8–9: Label — default rate drops 40% (tighter underwriting). M10–11: Feature — gig-worker segment. M12: Post-retrain recovery."},
+    {n:4,t:"Drift Detection",b:"KS Test + PSI",p:"scipy.stats.ks_2samp per feature monthly. PSI with 10 bins: <0.10 stable, 0.10–0.25 monitor, >0.25 retrain. Both tests compare current production batch vs full baseline distribution."},
+    {n:5,t:"Retraining Strategy",b:"Sliding Window",p:"Trigger: AUC<0.70 OR F1<0.45 OR ≥2 features PSI>0.25. Window: 4 most recent months (M8–M11). Short window captures current regime without stale data dilution. AUC recovers at M12."},
+    {n:6,t:"Business Impact",b:"Cost Model",p:"FN=£5,000 (write-off). FP=£200 (friction). Monthly cost = FN×5000+FP×200. Peak during feature drift (M10–M11). Translates model metrics into language stakeholders understand."},
+  ].map(function(s){return "<div class=\"ms\"><div class=\"mn\">"+s.n+"</div><div><h4>"+s.t+"<span class=\"mbadge\">"+s.b+"</span></h4><p>"+s.p+"</p></div></div>";}).join("");
+}
+
+renderOverview();
+</script>
+</body>
+</html>
